@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bombillas de colores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;800;900&display=swap">
+<style>
+:root{--ink:#1d1147;--c1:#ff3d81;--c2:#ffd400;--c3:#00d1b2;--c4:#3d7bff;--c5:#ff8a00}
+*{box-sizing:border-box}
+*{font-variant-ligatures:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:'Nunito','Trebuchet MS',sans-serif;font-size:16px;
+ background:linear-gradient(135deg,#5aa0ff 0%,#52e0b5 26%,#fff06a 50%,#ffb84d 74%,#ff5fa2 100%);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:linear-gradient(#fff 2px,transparent 2px),linear-gradient(90deg,#fff 2px,transparent 2px);background-size:24px 24px}
+.w{position:relative;max-width:900px;margin:0 auto;padding:10px 12px 40px}
+button{font-family:'Nunito','Trebuchet MS',sans-serif;font-weight:800;color:var(--ink);cursor:pointer}
+.px{background:var(--f,#fff);box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink);margin:4px}
+h1{font-family:'Press Start 2P',monospace;font-size:clamp(20px,6vw,44px);line-height:1.3;margin:8px 0 12px;text-align:center;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
+h1 span{display:inline-block;white-space:pre}
+.sub{text-align:center;font-weight:900;font-size:15px;margin:-4px 0 8px}
+.niv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;margin:10px auto;max-width:560px}
+.niv[hidden]{display:none}
+.niv button{border:0;padding:6px 2px;font-size:15px;line-height:1.15;min-width:0}
+.niv button small{display:block;font-size:11px;font-weight:700}
+.niv button.act{background:#1d1147!important;color:#fff}
+.niv button.act small{color:var(--c2)}
+.regla{font-weight:700;font-size:15px;line-height:1.5;margin:14px auto;padding:8px 12px;--f:#fff7c2;max-width:720px;text-align:center}
+.chip{display:inline-block;border:2px solid var(--ink);border-radius:999px;padding:0 8px;font-weight:900;font-size:13px;line-height:1.5;white-space:nowrap}
+.ch0{background:#c9d0d8}.chR{background:#ff5f7c;color:#fff}.chO{background:#ff7410;color:#fff}.chA{background:#ffe11a}.chV{background:#22d16b}.chB{background:#3d8bff;color:#fff}
+.juego{display:grid;grid-template-columns:minmax(0,520px) 210px;justify-content:center;gap:14px;align-items:start;margin-top:8px}
+.tablero{padding:0;line-height:0}
+#cv{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:pointer;touch-action:manipulation}
+.lado{display:flex;flex-direction:column;gap:12px}
+.tarj{padding:8px;text-align:center}
+.tarj h3{font-family:'Press Start 2P',monospace;font-size:11px;margin:2px 0 8px;letter-spacing:1px}
+#meta{width:100%;max-width:180px;height:auto;image-rendering:pixelated;display:block;margin:0 auto;box-shadow:0 0 0 3px var(--ink)}
+#turnos{font-family:'Press Start 2P',monospace;font-size:30px;line-height:1.2;margin:2px 0 4px}
+.bt{display:flex;flex-direction:column;gap:12px}
+.bt button{border:0;padding:9px 10px;font-size:16px}
+.bt button:disabled{opacity:.4;cursor:not-allowed}
+.msg{min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:17px;padding:6px 12px;margin:16px 4px 8px}
+.msg.mal{--f:#ffd1dc}.msg.bien{--f:#c9f58b}
+.pie{text-align:center;font-size:13px;font-weight:700;margin-top:18px;opacity:.85}
+@media (max-width:700px){
+ .juego{grid-template-columns:1fr}
+ .lado{display:grid;grid-template-columns:120px 1fr;gap:10px}
+ .lado .tarj.cont{grid-column:1}
+ .lado .bt{grid-column:2;grid-row:1 / span 2}
+ #meta{max-width:110px}
+ #turnos{font-size:24px}
+ .niv button{font-size:13px}
+ .regla{font-size:14px}
+}
+</style>
+</head>
+<body>
+<div class="w">
+<h1 id="tit"></h1>
+<div class="sub">Interruptores II</div>
+<div class="niv" id="niv"></div>
+<div class="regla px" id="regla"></div>
+<div class="juego">
+ <div class="tablero px"><canvas id="cv" width="300" height="300"></canvas></div>
+ <div class="lado">
+  <div class="tarj px" style="--f:#d6f5ff"><h3>META</h3><canvas id="meta" width="300" height="300"></canvas></div>
+  <div class="tarj px cont" style="--f:#ffe0f0"><h3>TURNOS</h3><div id="turnos">0</div></div>
+  <div class="bt">
+   <button class="px" id="bEsta" style="--f:#8cf0ff" hidden>🎯 ¡Esta es!</button>
+   <button class="px" id="bDes" style="--f:#fff2a8">↶ Deshacer</button>
+   <button class="px" id="bRei" style="--f:#c9f58b">⟲ Empezar de nuevo</button>
+   <button class="px" id="bImp" style="--f:#ffc2d1">🚫 Es imposible</button>
+   <button class="px" id="bSon" style="--f:#d9c2ff">🔊 Sonido</button>
+  </div>
+ </div>
+</div>
+<div class="msg px" id="msg"></div>
+<div class="pie">Basado en el acertijo «Interruptores» de Junio Puzzles.</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const RAP=/rapido/.test(location.search);
+/*FIESTA*/
+/* ============================================================
+   RETOS
+   ============================================================ */
+const Q=6,NOM=["A","B","C"],COLN=["apagada","roja","naranja","amarilla","verde","azul"],CHC=["ch0","chR","chO","chA","chV","chB"];
+const chip=c=>`<span class="chip ${CHC[c]}">${COLN[c]}</span>`;
+const CICLO=[0,1,2,3,4,5,0].map(chip).join(" → ");
+const metaTxt=m=>m.map((c,i)=>`<span class="chip ${CHC[c]}">${NOM[i]} ${COLN[c]}</span>`).join(" ");
+const BASE=`Tres bombillas, <b>A, B y C</b>, todas apagadas. Cada pulsación avanza un color: ${CICLO}.<br>En cada turno pulsas <b>exactamente dos bombillas</b>: toca una y luego otra, o toca el interruptor que las une.<br>`;
+const NIV=[
+ {id:"1",t:"Reto 1",s:"solo A",meta:[1,0,0],min:null,fan:()=>campanasDelOraculo(),
+  regla:BASE+`Termina con <b>solo A encendida, en rojo</b>: ${metaTxt([1,0,0])}`},
+ {id:"2",t:"Reto 2",s:"solo A",meta:[2,0,0],min:7,fan:()=>marchaDelCastillo(),
+  regla:BASE+`Termina con <b>solo A encendida, en naranja</b>: ${metaTxt([2,0,0])}, con el menor número de turnos.`},
+ {id:"3",t:"Reto 3",s:"la más difícil",meta:null,min:9,lejanas:[[1,1,4],[1,4,1],[4,1,1]],fan:()=>granVictoria(),
+  regla:BASE+`De todas las combinaciones de colores que se pueden conseguir, <b>¿cuál exige más turnos?</b> Consíguela con el menor número de turnos y pulsa <b>«🎯 ¡Esta es!»</b>.`}];
+/* web de un solo reto: montar.js pone aquí su id */
+const SOLO=/*SOLO*/null;
+if(SOLO)NIV.splice(0,NIV.length,...NIV.filter(n=>n.id===SOLO));
+const IMP_TXT="Si crees que una meta no se puede conseguir, pulsa «Es imposible».";
+const PARES=[[0,1],[0,2],[1,2]];
+
+/* lógica pura: pulsar dos bombillas */
+function mover(est,a,b){const e=est.slice();e[a]=(e[a]+1)%Q;e[b]=(e[b]+1)%Q;return e;}
+const igual=(a,b)=>a.every((v,i)=>v===b[i]);
+
+/* ============================================================
+   DIBUJO (pixel-art en un lienzo de 300×300)
+   ============================================================ */
+const S=300,C=150,RB=80,rb=30;
+const PAL={
+ off:{edge:"#59606b",main:"#8d96a3",light:"#bcc4ce",core:"#e4e8ee",fil:"#4a4f59"},
+ R:{edge:"#9c0d2b",main:"#ff2e55",light:"#ff8aa0",core:"#ffe0e6",halo:"#ff8fa6",fil:"#fff0f3"},
+ O:{edge:"#a63c00",main:"#ff7410",light:"#ffaa5e",core:"#ffe9d6",halo:"#ffa45c",fil:"#fff3e6"},
+ A:{edge:"#b89400",main:"#ffe11a",light:"#fff27a",core:"#fffcdc",halo:"#fff07a",fil:"#fffdf0"},
+ V:{edge:"#0a7a39",main:"#1fd36b",light:"#8af2b4",core:"#e2ffef",halo:"#7ef0ae",fil:"#f0fff6"},
+ B:{edge:"#123f9e",main:"#2f7bff",light:"#8fbaff",core:"#e3eeff",halo:"#86b2ff",fil:"#eef4ff"}};
+const SEIS=["off","R","O","A","V","B"];
+const palDe=s=>PAL[SEIS[s]];
+const BAYER=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+function px(x,col,X,Y,w,h){x.fillStyle=col;x.fillRect(X,Y,w||1,h||1);}
+function posB(i){const a=-Math.PI/2+i*2*Math.PI/3;return {x:Math.round(C+RB*Math.cos(a)),y:Math.round(C+RB*Math.sin(a)),a};}
+function posPar(k){const [a,b]=PARES[k],p=posB(a),q=posB(b);return {x:Math.round((p.x+q.x)/2),y:Math.round((p.y+q.y)/2)};}
+
+/* fondo: suelo de baldosas + mesa redonda + cables de cobre en triángulo */
+let _fondo=null;
+function fondo(){
+ if(_fondo)return _fondo;
+ const c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d");
+ const TIL=["#cfe3ff","#c8f7e1","#fff3a8","#ffd1e8","#ffe0c2","#e6d6ff"];
+ for(let j=0;j<S/20;j++)for(let i=0;i<S/20;i++){
+  px(x,TIL[(i*2+j*3)%TIL.length],i*20,j*20,20,20);
+  px(x,"rgba(255,255,255,.55)",i*20+2,j*20+2,6,2);px(x,"rgba(255,255,255,.55)",i*20+2,j*20+4,2,3);
+  px(x,"rgba(29,17,71,.10)",i*20,j*20+19,20,1);px(x,"rgba(29,17,71,.10)",i*20+19,j*20,1,20);
+ }
+ const RM=137;
+ for(let y=-RM-6;y<=RM+6;y++)for(let X=-RM-6;X<=RM+6;X++){
+  const d=Math.sqrt(X*X+y*y),xx=C+X,yy=C+y;
+  if(d>RM&&d<=RM+3){if((X+y)%2===0)px(x,"rgba(29,17,71,.18)",xx,yy);continue;}
+  if(d>RM)continue;
+  let col;
+  if(d>RM-2)col="#4a240e";else if(d>RM-5)col="#8a4d22";else if(d>RM-7)col="#d18a4c";
+  else{const ang=Math.atan2(y,X),v=Math.floor((d+3*Math.sin(ang*3)+2*Math.sin(ang*7+d*.05))/5);
+   col=["#b8743d","#ad6a35","#c4824a","#b8743d","#a86532"][((v%5)+5)%5];if(((X*7+y*13)&63)===0)col="#9a5a2c";}
+  px(x,col,xx,yy);
+ }
+ // rosetón central de latón con tornillos
+ for(let y=-12;y<=12;y++)for(let X=-12;X<=12;X++){const d=Math.sqrt(X*X+y*y);if(d>12)continue;px(x,d>11?"#4a2f05":d>9?"#c48a1c":(X+y)<-6?"#ffd76a":"#e0a526",C+X,C+y);}
+ // cables de cobre entre las bombillas
+ for(const [a,b] of PARES){const p=posB(a),q=posB(b),L=Math.hypot(q.x-p.x,q.y-p.y),nx=-(q.y-p.y)/L,ny=(q.x-p.x)/L;
+  for(let s=0;s<=L;s++){const X=p.x+(q.x-p.x)*s/L,Y=p.y+(q.y-p.y)*s/L;
+   for(let w=-2;w<=2;w++)px(x,Math.abs(w)===2?"#5a2a0a":w===-1?"#ffb27a":"#d86a1e",Math.round(X+nx*w),Math.round(Y+ny*w));}}
+ // cable de cada bombilla al rosetón
+ for(let i=0;i<3;i++){const p=posB(i);for(let s=0;s<=1;s+=.01){const X=C+(p.x-C)*s,Y=C+(p.y-C)*s;px(x,"rgba(90,42,10,.35)",Math.round(X),Math.round(Y),2,1);}}
+ _fondo=c;return c;
+}
+/* interruptores (uno por cable) y placas con las letras */
+let _encima=null;
+function encima(){
+ if(_encima)return _encima;
+ const c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d");
+ x.font="8px 'Press Start 2P'";x.textAlign="center";x.textBaseline="middle";
+ for(let i=0;i<3;i++){const a=-Math.PI/2+i*2*Math.PI/3,rr=RB+rb+15,cx=Math.round(C+rr*Math.cos(a)),cy=Math.round(C+rr*Math.sin(a));
+  px(x,"#1d1147",cx-8,cy-7,16,14);px(x,"#fff7c2",cx-7,cy-6,14,12);px(x,"#ffffff",cx-7,cy-6,14,1);x.fillStyle="#1d1147";x.fillText(NOM[i],cx+1,cy+1);}
+ _encima=c;return c;
+}
+function interruptor(x,k,luz){
+ const p=posPar(k),w=40,h=20,X=p.x-w/2,Y=p.y-h/2;
+ px(x,"#1d1147",X-2,Y-2,w+4,h+4);px(x,luz?"#fff6b0":"#f3f0ff",X,Y,w,h);px(x,"#ffffff",X,Y,w,2);px(x,"#cfc6ee",X,Y+h-2,w,2);
+ // palanca a la izquierda
+ px(x,"#1d1147",X+3,Y+4,8,12);px(x,"#6b6390",X+4,Y+5,6,10);px(x,luz?"#ff3d81":"#9b5cff",X+4,Y+(luz?5:10),6,5);
+ x.font="8px 'Press Start 2P'";x.textAlign="left";x.textBaseline="middle";x.fillStyle="#1d1147";
+ x.fillText(NOM[PARES[k][0]]+NOM[PARES[k][1]],X+15,p.y+1);
+}
+/* bombilla vista desde arriba (como las lámparas del corro) */
+const _spr={};
+function bombilla(r,pal,fase){
+ const k=r+"|"+pal.main+"|"+fase;if(_spr[k])return _spr[k];
+ const M=r+15,c=document.createElement("canvas");c.width=c.height=2*M+1;const x=c.getContext("2d");
+ if(pal.halo)for(let y=-M;y<=M;y++)for(let X=-M;X<=M;X++){const d=Math.sqrt(X*X+y*y);if(d<=r+3||d>r+14)continue;
+  const it=1-(d-r-3)/11,th=(BAYER[(y+M+fase)&3][(X+M+fase*2)&3]+.5)/16;if(it*.9>th)px(x,pal.halo,M+X,M+y);}
+ for(let y=-r-3;y<=r+3;y++)for(let X=-r-3;X<=r+3;X++){const d=Math.sqrt(X*X+y*y);let col=null;
+  if(d<=r+3&&d>r){col=d>r+2?"#4a2f05":"#c48a1c";if(d<=r+2&&(X+y)<-r*.9)col="#ffd76a";if(d<=r+2&&(X+y)>r*1.1)col="#8a5a12";}
+  else if(d<=r){const nx=X/r+.42,ny=y/r+.42,t=nx*nx+ny*ny;col=d>r-1.5?pal.edge:t<.16?pal.core:t<.5?pal.light:t<1.25?pal.main:pal.edge;}
+  if(col)px(x,col,M+X,M+y);}
+ const z=Math.round(r*.3),pts=[[-z,z*.4],[-z*.5,-z*.4],[0,z*.4],[z*.5,-z*.4],[z,z*.4]];x.fillStyle=pal.fil;
+ for(let i=0;i<pts.length-1;i++){const [a,b]=pts[i],[c2,d2]=pts[i+1];for(let s=0;s<=10;s++)x.fillRect(Math.round(M+a+(c2-a)*s/10),Math.round(M+b+(d2-b)*s/10),2,1);}
+ x.fillRect(M-z,M+Math.round(z*.4),1,Math.round(z*.7));x.fillRect(M+z,M+Math.round(z*.4),1,Math.round(z*.7));
+ const hx=M-Math.round(r*.5),hy=M-Math.round(r*.55);px(x,"#ffffff",hx,hy,4,3);px(x,"#ffffff",hx-2,hy+3,3,3);px(x,"#ffffff",hx+7,hy-1,2,2);
+ _spr[k]=c;return c;
+}
+
+/* ============================================================
+   ESTADO Y PARTIDA
+   ============================================================ */
+let N=NIV[0],est=[0,0,0],hist=[],turnos=0,fin=false,sel=-1,hover=null,frame=0,destellos=[],chispas=[];
+const cv=$("cv"),cx=cv.getContext("2d");cx.imageSmoothingEnabled=false;
+const mc=$("meta"),mx=mc.getContext("2d");mx.imageSmoothingEnabled=false;
+function leer(k,d){try{const v=localStorage.getItem("bombillas-de-colores:"+k);return v===null?d:JSON.parse(v)}catch(e){return d}}
+function grabar(k,v){try{localStorage.setItem("bombillas-de-colores:"+k,JSON.stringify(v))}catch(e){}}
+function marcar(v){const h=leer("hechos",{});if(!(h[N.id]>=v)){h[N.id]=v;grabar("hechos",h);}botonesNivel();}
+function titulo(){
+ const T="BOMBILLAS DE COLORES",cols=["#ff3d81","#ff8a00","#ffd400","#00d1b2","#3d7bff","#9b5cff"];let k=0;
+ $("tit").innerHTML=T.split(" ").map(w=>"<span>"+[...w].map(ch=>`<span style="color:${cols[k++%cols.length]}">${ch}</span>`).join("")+"</span>").join(" ");
+}
+function botonesNivel(){
+ const h=leer("hechos",{}),cols=["#c9f58b","#8cf0ff","#ffb3d9"];$("niv").innerHTML="";$("niv").hidden=NIV.length<2;
+ NIV.forEach((l,i)=>{const b=document.createElement("button");b.className="px"+(l===N?" act":"");b.style.setProperty("--f",cols[i]);
+  const m=h[l.id]===2?" ★":h[l.id]===1?" ✓":"";b.innerHTML=`${l.t}${m}<small>${l.s}</small>`;b.onclick=()=>empezar(i);$("niv").append(b);});
+}
+function mensaje(t,cl){const m=$("msg");m.innerHTML="<span>"+t+"</span>";m.className="msg px"+(cl?" "+cl:"");if(cl){const r=m.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)m.scrollIntoView({block:"nearest",behavior:"smooth"});}}
+const AYUDA="Toca dos bombillas, una y luego otra, o el interruptor que las une. ";
+function empezar(i){
+ detener();N=NIV[i];est=[0,0,0];hist=[];turnos=0;fin=false;sel=-1;hover=null;destellos=[];chispas=[];
+ grabar("nivel",i);$("regla").innerHTML=N.regla;$("bEsta").hidden=!N.lejanas;botonesNivel();pintarMeta();hud();
+ mensaje(AYUDA+IMP_TXT);
+}
+function hud(){$("turnos").textContent=turnos;$("bDes").disabled=!hist.length;$("bImp").disabled=fin;$("bEsta").disabled=fin;}
+function pintarMeta(){
+ mx.clearRect(0,0,S,S);mx.drawImage(fondo(),0,0);
+ for(let k=0;k<3;k++)interruptor(mx,k,false);
+ for(let i=0;i<3;i++){const p=posB(i),sp=bombilla(rb,palDe(N.meta?N.meta[i]:0),0);mx.drawImage(sp,p.x-(sp.width>>1),p.y-(sp.height>>1));}
+ mx.drawImage(encima(),0,0);
+ if(!N.meta){mx.font="28px 'Press Start 2P'";mx.textAlign="center";mx.textBaseline="middle";
+  for(let i=0;i<3;i++){const p=posB(i);mx.lineWidth=8;mx.strokeStyle="#1d1147";mx.strokeText("?",p.x+2,p.y+3);mx.fillStyle="#ffd400";mx.fillText("?",p.x+2,p.y+3);}}
+}
+
+/* pulsar dos bombillas = un turno */
+function pulsar(a,b){
+ if(fin){sfx("no");mensaje("Pulsa «Empezar de nuevo» o «Deshacer» para seguir jugando.");return;}
+ if(a>b)[a,b]=[b,a];
+ hist.push(est);est=mover(est,a,b);turnos++;sel=-1;
+ for(const k of [a,b]){destellos.push({k,t:0});const p=posB(k),pal=palDe(est[k]);
+  for(let s=0;s<14;s++){const an=Math.random()*Math.PI*2,v=.7+Math.random()*1.8;chispas.push({x:p.x,y:p.y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,vida:18+Math.random()*14,col:s%3?(pal.halo||"#ffffff"):"#ffffff"});}}
+ if(N.meta&&igual(est,N.meta)){
+  fin=true;
+  if(turnos<=N.min){marcar(2);mensaje(`¡Conseguido en <b>${turnos}</b> turnos! No se puede hacer con menos. ★`,"bien");if(!AUD.mudo)N.fan();papelillos(8);}
+  else{marcar(1);sfx("pista");mensaje(`¡Conseguido en <b>${turnos}</b> turnos! Pero se puede con menos: inténtalo otra vez.`,"bien");}
+ }else{sfx("moneda");mensaje(`Turno ${turnos}: has pulsado <b>${NOM[a]}</b> y <b>${NOM[b]}</b>. Ahora: ${est.map((c,i)=>NOM[i]+" "+COLN[c]).join(", ")}.`);}
+ hud();
+}
+function tocarBombilla(i){
+ if(fin){sfx("no");mensaje("Pulsa «Empezar de nuevo» o «Deshacer» para seguir jugando.");return;}
+ if(sel<0){sel=i;sfx("subir");mensaje(`Has elegido <b>${NOM[i]}</b>. Ahora toca la otra bombilla del turno.`);}
+ else if(sel===i){sel=-1;sfx("bajar");mensaje(`<b>${NOM[i]}</b> ya no está elegida.`);}
+ else pulsar(sel,i);
+}
+function estaEs(){
+ if(fin||!N.lejanas)return;
+ if(N.lejanas.some(l=>igual(l,est))){
+  fin=true;hud();
+  if(turnos<=N.min){marcar(2);mensaje(`¡Exacto! Esa es la combinación que más turnos exige, y la has conseguido en <b>${turnos}</b>, el mínimo. ★`,"bien");if(!AUD.mudo)N.fan();papelillos(8);}
+  else{marcar(1);sfx("pista");mensaje(`¡Esa es la combinación más difícil! Pero se puede conseguir con menos de <b>${turnos}</b> turnos: inténtalo otra vez.`,"bien");}
+ }else{sfx("desastre");mensaje("No: hay combinaciones que exigen más turnos que esta. Sigue buscando.","mal");}
+}
+function deshacer(){if(!hist.length)return;est=hist.pop();turnos--;fin=false;sel=-1;detener();sfx("bajar");mensaje("Deshecho.");hud();}
+function reiniciar(){if(!turnos&&!fin&&sel<0)return;est=[0,0,0];hist=[];turnos=0;fin=false;sel=-1;detener();sfx("bajar");mensaje("Todas apagadas otra vez. "+IMP_TXT);hud();}
+function imposible(){
+ if(fin)return;
+ if(N.meta&&N.min===null){fin=true;marcar(2);hud();mensaje("¡Exacto: es imposible! Por muchos turnos que des, esa meta no llega nunca. ★","bien");if(!AUD.mudo)N.fan();papelillos(8);}
+ else{sfx("desastre");mensaje(N.lejanas?"Aquí no hay nada imposible: busca la combinación que más turnos exige.":"Sí se puede. Sigue intentándolo.","mal");}
+}
+
+/* ratón y dedo */
+function queHay(ev){
+ const b=cv.getBoundingClientRect(),X=(ev.clientX-b.left)*S/b.width,Y=(ev.clientY-b.top)*S/b.height;
+ for(let k=0;k<3;k++){const p=posPar(k);if(Math.abs(X-p.x)<=23&&Math.abs(Y-p.y)<=13)return {par:k};}
+ for(let i=0;i<3;i++){const p=posB(i);if(Math.hypot(p.x-X,p.y-Y)<=rb+8)return {b:i};}
+ return null;
+}
+cv.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")hover=queHay(e);});
+cv.addEventListener("pointerleave",()=>{hover=null;});
+cv.addEventListener("click",e=>{const h=queHay(e);if(!h)return;if(h.par!==undefined){sel=-1;pulsar(...PARES[h.par]);}else tocarBombilla(h.b);});
+
+/* bucle de dibujo */
+function aro(i,c1,c2,rr){const p=posB(i);for(let y=-rr-3;y<=rr+3;y++)for(let X=-rr-3;X<=rr+3;X++){const dd=Math.sqrt(X*X+y*y);if(dd<rr||dd>rr+3)continue;
+ const a=Math.atan2(y,X);px(cx,(Math.floor(a*8/Math.PI+frame/6)&1)?c1:c2,p.x+X,p.y+y);}}
+function dibujar(){
+ frame++;
+ cx.clearRect(0,0,S,S);cx.drawImage(fondo(),0,0);
+ const fase=Math.floor(frame/10)&3;
+ for(let k=0;k<3;k++)interruptor(cx,k,hover&&hover.par===k&&!fin);
+ for(let i=0;i<3;i++){const p=posB(i),sp=bombilla(rb,palDe(est[i]),fase);cx.drawImage(sp,p.x-(sp.width>>1),p.y-(sp.height>>1));}
+ if(!fin){
+  const marcadas=new Set();if(hover&&hover.par!==undefined)PARES[hover.par].forEach(i=>marcadas.add(i));
+  if(hover&&hover.b!==undefined){marcadas.add(hover.b);if(sel>=0)marcadas.add(sel);}
+  for(const i of marcadas)if(i!==sel)aro(i,"#ffffff","#1d1147",rb+6);
+  if(sel>=0)aro(sel,"#ffd400","#ff3d81",rb+6);
+ }
+ cx.drawImage(encima(),0,0);
+ for(let j=destellos.length-1;j>=0;j--){const f=destellos[j];f.t++;if(f.t>14){destellos.splice(j,1);continue;}
+  const p=posB(f.k),rr=rb+2+f.t;for(let s=0;s<64;s++){const a=s*Math.PI/32;if((s+f.t)&1)continue;px(cx,"#ffffff",Math.round(p.x+rr*Math.cos(a)),Math.round(p.y+rr*Math.sin(a)),2,2);}}
+ for(let j=chispas.length-1;j>=0;j--){const s=chispas[j];s.x+=s.vx;s.y+=s.vy;s.vx*=.95;s.vy*=.95;if(--s.vida<=0){chispas.splice(j,1);continue;}px(cx,s.col,Math.round(s.x),Math.round(s.y),2,2);}
+ requestAnimationFrame(dibujar);
+}
+
+$("bDes").onclick=deshacer;$("bRei").onclick=reiniciar;$("bImp").onclick=imposible;$("bEsta").onclick=estaEs;
+const bSon=$("bSon"),rotulo=()=>bSon.textContent=AUD.mudo?"🔇 Silencio":"🔊 Sonido";
+bSon.onclick=()=>{AUD.mudo=!AUD.mudo;try{localStorage.setItem("bombillas-de-colores:mudo",AUD.mudo?"1":"0")}catch(e){}if(AUD.mudo)detener();rotulo();};rotulo();
+titulo();
+empezar(Math.min(NIV.length-1,Math.max(0,leer("nivel",0)|0)));
+requestAnimationFrame(dibujar);
+(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{_encima=null;pintarMeta();});
+</script>
+</body>
+</html>
