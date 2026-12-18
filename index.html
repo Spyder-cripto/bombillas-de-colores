@@ -27,7 +27,7 @@ h1 span{display:inline-block;white-space:pre}
 .niv button.act small{color:var(--c2)}
 .regla{font-weight:700;font-size:15px;line-height:1.5;margin:14px auto;padding:8px 12px;--f:#fff7c2;max-width:720px;text-align:center}
 .chip{display:inline-block;border:2px solid var(--ink);border-radius:999px;padding:0 8px;font-weight:900;font-size:13px;line-height:1.5;white-space:nowrap}
-.ch0{background:#c9d0d8}.chR{background:#ff5f7c;color:#fff}.chO{background:#ff7410;color:#fff}.chA{background:#ffe11a}.chV{background:#22d16b}.chB{background:#3d8bff;color:#fff}
+.ch0{background:#c9d0d8}.chR{background:#ff5f7c;color:#fff}.chO{background:#ff7410;color:#fff}.chA{background:#ffe11a}.chV{background:#22d16b}.chB{background:#3d8bff;color:#fff}.chL{background:#a6e22e}.chT{background:#12d6c8}.chM{background:#a35cff;color:#fff}.chP{background:#ff4fb8;color:#fff}
 .juego{display:grid;grid-template-columns:minmax(0,520px) 210px;justify-content:center;gap:14px;align-items:start;margin-top:8px}
 .tablero{padding:0;line-height:0}
 #cv{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:pointer;touch-action:manipulation}
@@ -443,26 +443,31 @@ function alGalope(){
 /* ============================================================
    RETOS
    ============================================================ */
-const Q=6,NOM=["A","B","C"],COLN=["apagada","roja","naranja","amarilla","verde","azul"],CHC=["ch0","chR","chO","chA","chV","chB"];
-const chip=c=>`<span class="chip ${CHC[c]}">${COLN[c]}</span>`;
-const CICLO=[0,1,2,3,4,5,0].map(chip).join(" → ");
-const metaTxt=m=>m.map((c,i)=>`<span class="chip ${CHC[c]}">${NOM[i]} ${COLN[c]}</span>`).join(" ");
-const BASE=`Tres bombillas, <b>A, B y C</b>, todas apagadas. Cada pulsación avanza un color: ${CICLO}.<br>En cada turno pulsas <b>exactamente dos bombillas</b>: toca una y luego otra, o toca el interruptor que las une.<br>`;
+const NOM=["A","B","C"];
+const COLS={6:["apagada","roja","naranja","amarilla","verde","azul"],10:["apagada","roja","naranja","amarilla","lima","verde","turquesa","azul","morada","rosa"]};
+const CHS={6:["ch0","chR","chO","chA","chV","chB"],10:["ch0","chR","chO","chA","chL","chV","chT","chB","chM","chP"]};
+const PALS={6:["off","R","O","A","V","B"],10:["off","R","O","A","L","V","T","B","M","P"]};
+const chipQ=(q,c,txt)=>`<span class="chip ${CHS[q][c]}">${txt||COLS[q][c]}</span>`;
+const ciclo=q=>[...Array(q).keys(),0].map(c=>chipQ(q,c)).join(" → ");
+const metaTxt=(q,m)=>m.map((c,i)=>chipQ(q,c,NOM[i]+" "+COLS[q][c])).join(" ");
+const base=q=>`Tres bombillas, <b>A, B y C</b>, todas apagadas. Cada pulsación avanza un color: ${ciclo(q)}.<br>En cada turno pulsas <b>exactamente dos bombillas</b>: toca una y luego otra, o toca el interruptor que las une.<br>`;
 const NIV=[
- {id:"1",t:"Reto 1",s:"solo A",meta:[1,0,0],min:null,fan:()=>campanasDelOraculo(),
-  regla:BASE+`Termina con <b>solo A encendida, en rojo</b>: ${metaTxt([1,0,0])}`},
- {id:"2",t:"Reto 2",s:"solo A",meta:[2,0,0],min:7,fan:()=>marchaDelCastillo(),
-  regla:BASE+`Termina con <b>solo A encendida, en naranja</b>: ${metaTxt([2,0,0])}, con el menor número de turnos.`},
- {id:"3",t:"Reto 3",s:"la más difícil",meta:null,min:9,lejanas:[[1,1,4],[1,4,1],[4,1,1]],fan:()=>granVictoria(),
-  regla:BASE+`De todas las combinaciones de colores que se pueden conseguir, <b>¿cuál exige más turnos?</b> Consíguela con el menor número de turnos y pulsa <b>«🎯 ¡Esta es!»</b>.`}];
+ {id:"1",t:"Reto 1",s:"solo A",q:6,meta:[1,0,0],min:null,fan:()=>campanasDelOraculo(),
+  regla:base(6)+`Termina con <b>solo A encendida, en rojo</b>: ${metaTxt(6,[1,0,0])}`},
+ {id:"2",t:"Reto 2",s:"solo A",q:6,meta:[2,0,0],min:7,fan:()=>marchaDelCastillo(),
+  regla:base(6)+`Termina con <b>solo A encendida, en naranja</b>: ${metaTxt(6,[2,0,0])}, con el menor número de turnos.`},
+ {id:"3",t:"Reto 3",s:"la más difícil",q:6,meta:null,min:9,lejanas:[[1,1,4],[1,4,1],[4,1,1]],fan:()=>granVictoria(),
+  regla:base(6)+`De todas las combinaciones de colores que se pueden conseguir, <b>¿cuál exige más turnos?</b> Consíguela con el menor número de turnos y pulsa <b>«🎯 ¡Esta es!»</b>.`},
+ {id:"4",t:"Reto",s:"diez colores",q:10,meta:[3,3,8],min:17,fan:()=>granVictoria(),
+  regla:base(10)+`Consigue esta combinación: ${metaTxt(10,[3,3,8])}, con el menor número de turnos.`}];
 /* web de un solo reto: montar.js pone aquí su id */
-const SOLO="3";
+const SOLO="4";
 if(SOLO)NIV.splice(0,NIV.length,...NIV.filter(n=>n.id===SOLO));
 const IMP_TXT="Si crees que una meta no se puede conseguir, pulsa «Es imposible».";
 const PARES=[[0,1],[0,2],[1,2]];
 
 /* lógica pura: pulsar dos bombillas */
-function mover(est,a,b){const e=est.slice();e[a]=(e[a]+1)%Q;e[b]=(e[b]+1)%Q;return e;}
+function mover(est,a,b,q){q=q||N.q;const e=est.slice();e[a]=(e[a]+1)%q;e[b]=(e[b]+1)%q;return e;}
 const igual=(a,b)=>a.every((v,i)=>v===b[i]);
 
 /* ============================================================
@@ -475,9 +480,12 @@ const PAL={
  O:{edge:"#a63c00",main:"#ff7410",light:"#ffaa5e",core:"#ffe9d6",halo:"#ffa45c",fil:"#fff3e6"},
  A:{edge:"#b89400",main:"#ffe11a",light:"#fff27a",core:"#fffcdc",halo:"#fff07a",fil:"#fffdf0"},
  V:{edge:"#0a7a39",main:"#1fd36b",light:"#8af2b4",core:"#e2ffef",halo:"#7ef0ae",fil:"#f0fff6"},
- B:{edge:"#123f9e",main:"#2f7bff",light:"#8fbaff",core:"#e3eeff",halo:"#86b2ff",fil:"#eef4ff"}};
-const SEIS=["off","R","O","A","V","B"];
-const palDe=s=>PAL[SEIS[s]];
+ B:{edge:"#123f9e",main:"#2f7bff",light:"#8fbaff",core:"#e3eeff",halo:"#86b2ff",fil:"#eef4ff"},
+ L:{edge:"#4f7d00",main:"#a6e22e",light:"#d4f58a",core:"#f4ffe0",halo:"#cdf57a",fil:"#fbfff0"},
+ T:{edge:"#00756e",main:"#12d6c8",light:"#8ef2ea",core:"#e0fffc",halo:"#7cebe2",fil:"#f0fffe"},
+ M:{edge:"#4b1a8f",main:"#9a4dff",light:"#cba3ff",core:"#f3e9ff",halo:"#c39bff",fil:"#f8f2ff"},
+ P:{edge:"#a3166b",main:"#ff4fb8",light:"#ff9fd6",core:"#ffe6f4",halo:"#ff9ccf",fil:"#fff2f9"}};
+const palDe=s=>PAL[PALS[N.q][s]];
 const BAYER=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
 function px(x,col,X,Y,w,h){x.fillStyle=col;x.fillRect(X,Y,w||1,h||1);}
 function posB(i){const a=-Math.PI/2+i*2*Math.PI/3;return {x:Math.round(C+RB*Math.cos(a)),y:Math.round(C+RB*Math.sin(a)),a};}
@@ -597,7 +605,7 @@ function pulsar(a,b){
   fin=true;
   if(turnos<=N.min){marcar(2);mensaje(`¡Conseguido en <b>${turnos}</b> turnos! No se puede hacer con menos. ★`,"bien");if(!AUD.mudo)N.fan();papelillos(8);}
   else{marcar(1);sfx("pista");mensaje(`¡Conseguido en <b>${turnos}</b> turnos! Pero se puede con menos: inténtalo otra vez.`,"bien");}
- }else{sfx("moneda");mensaje(`Turno ${turnos}: has pulsado <b>${NOM[a]}</b> y <b>${NOM[b]}</b>. Ahora: ${est.map((c,i)=>NOM[i]+" "+COLN[c]).join(", ")}.`);}
+ }else{sfx("moneda");mensaje(`Turno ${turnos}: has pulsado <b>${NOM[a]}</b> y <b>${NOM[b]}</b>. Ahora: ${est.map((c,i)=>NOM[i]+" "+COLS[N.q][c]).join(", ")}.`);}
  hud();
 }
 function tocarBombilla(i){

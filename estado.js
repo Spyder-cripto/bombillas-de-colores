@@ -4,7 +4,7 @@
 const fs=require("fs");
 const {chromium}=require("playwright");
 const URL=process.argv[2]||"http://localhost:8801/";
-const DIBUJO=[5,3,2];   // azul, amarilla, naranja: no es la respuesta
+const DIBUJO=[5,3,2];   // con diez colores: verde, amarilla, naranja (no es la meta)
 (async()=>{
  const b=await chromium.launch();
  const w=await b.newPage({viewport:{width:900,height:900}});
@@ -29,7 +29,7 @@ img{image-rendering:pixelated}
 </style>
 <h1 style="top:40px" id="t1"></h1>
 <img class="m" src="${tablero}" style="left:120px;top:305px;width:840px;height:840px">
-<div class="t m" style="top:1168px;background:#fff;font-size:54px;line-height:1.2">¿Encontrarás la combinación<br>más difícil?</div>
+<div class="t m" style="top:1168px;background:#fff;font-size:54px;line-height:1.2">¿Sabrás encender cada<br>bombilla de su color?</div>
 <div class="t m" style="top:1360px;background:#ffd400;font-size:54px;left:130px;width:820px;padding:18px">👇 Enlace para jugar 👇</div>
 <script>
 const cols=["#ff3d81","#ffd400","#00d1b2","#3d7bff","#ff8a00","#9b5cff","#7be04a"];let k=0;

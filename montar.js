@@ -7,6 +7,6 @@ let fiesta=tramo('const papel=document.createElement("canvas")',"\nconst COFRES=
 fiesta+="\nfunction detener(){detenerFanfarria(.15);lluviaHasta=0;trozos.length=0;}\n";
 fiesta+=tramo("/* Fanfarrias de 8 bits","const FANFARRIAS=",false)+"\n";
 fiesta=fiesta.replace(/ni-una-suma:/g,"bombillas-de-colores:");
-const html=lee("plantilla.html").replace("/*FIESTA*/",()=>fiesta).replace("/*SOLO*/null",'"3"');   // Fali: publicar SOLO el reto 3
+const html=lee("plantilla.html").replace("/*FIESTA*/",()=>fiesta).replace("/*SOLO*/null",'"4"');   // Fali: publicar SOLO el reto de diez colores (antes, solo el reto 3)
 fs.writeFileSync(path.join(__dirname,"index.html"),html);
 console.log("index.html",html.length);
