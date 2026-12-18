@@ -9,7 +9,7 @@ const URL=(process.argv[2]||"http://127.0.0.1:8801/")+"?rapido";
  let ok=true;const ver=(c,txt)=>{ok=ok&&c;console.log(" ",c?"✔":"✘",txt);};
  // 1) búsqueda en anchura de cada reto de la página, con mover() de la web
  const res=await p.evaluate(()=>NIV.map(l=>{
-  const k=e=>e.join(","),dist=new Map([["0,0,0",0]]),cola=[[0,0,0]];
+  const k=e=>e.join(","),i0=l.ini||[0,0,0],dist=new Map([[k(i0),0]]),cola=[i0.slice()];
   while(cola.length){const e=cola.shift(),d=dist.get(k(e));for(const [a,c] of PARES){const f=mover(e,a,c,l.q);if(!dist.has(k(f))){dist.set(k(f),d+1);cola.push(f);}}}
   const max=Math.max(...dist.values());
   return {id:l.id,q:l.q,min:l.min,alc:dist.size,total:l.q**3,max,hayMeta:!!l.meta,dMeta:l.meta?(dist.get(k(l.meta))??null):null,
@@ -34,6 +34,8 @@ const URL=(process.argv[2]||"http://127.0.0.1:8801/")+"?rapido";
  if(r4){
   ver(await p.$eval("#niv",e=>e.hidden),"un solo reto: sin botones de retos");
   ver(await p.$eval("#bEsta",e=>e.hidden),"sin botón «¡Esta es!»");
+  await nivel("4");ver(JSON.stringify(await p.evaluate(()=>est))==="[1,5,7]","empieza en roja, verde, azul");
+  await par(0,2);await p.click("#bRei");ver(JSON.stringify(await p.evaluate(()=>est))==="[1,5,7]","«Empezar de nuevo» vuelve a roja, verde, azul");
   // AB 9, AC 4 (dos con el interruptor y dos tocando bombillas), BC 4
   await nivel("4");await par(0,9);await par(1,2);await dos(0,2);await dos(2,0);await par(2,4);
   await espera(m=>m.includes("No se puede hacer con menos"),"en 17 turnos");

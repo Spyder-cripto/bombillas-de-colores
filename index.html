@@ -450,7 +450,7 @@ const PALS={6:["off","R","O","A","V","B"],10:["off","R","O","A","L","V","T","B",
 const chipQ=(q,c,txt)=>`<span class="chip ${CHS[q][c]}">${txt||COLS[q][c]}</span>`;
 const ciclo=q=>[...Array(q).keys(),0].map(c=>chipQ(q,c)).join(" → ");
 const metaTxt=(q,m)=>m.map((c,i)=>chipQ(q,c,NOM[i]+" "+COLS[q][c])).join(" ");
-const base=q=>`Tres bombillas, <b>A, B y C</b>, todas apagadas. Cada pulsación avanza un color: ${ciclo(q)}.<br>En cada turno pulsas <b>exactamente dos bombillas</b>: toca una y luego otra, o toca el interruptor que las une.<br>`;
+const base=(q,ini)=>`Tres bombillas, <b>A, B y C</b>, ${ini?"que empiezan así: "+metaTxt(q,ini):"todas apagadas"}.<br>Cada pulsación avanza un color: ${ciclo(q)}.<br>En cada turno pulsas <b>exactamente dos bombillas</b>: toca una y luego otra, o toca el interruptor que las une.<br>`;
 const NIV=[
  {id:"1",t:"Reto 1",s:"solo A",q:6,meta:[1,0,0],min:null,fan:()=>campanasDelOraculo(),
   regla:base(6)+`Termina con <b>solo A encendida, en rojo</b>: ${metaTxt(6,[1,0,0])}`},
@@ -458,8 +458,8 @@ const NIV=[
   regla:base(6)+`Termina con <b>solo A encendida, en naranja</b>: ${metaTxt(6,[2,0,0])}, con el menor número de turnos.`},
  {id:"3",t:"Reto 3",s:"la más difícil",q:6,meta:null,min:9,lejanas:[[1,1,4],[1,4,1],[4,1,1]],fan:()=>granVictoria(),
   regla:base(6)+`De todas las combinaciones de colores que se pueden conseguir, <b>¿cuál exige más turnos?</b> Consíguela con el menor número de turnos y pulsa <b>«🎯 ¡Esta es!»</b>.`},
- {id:"4",t:"Reto",s:"diez colores",q:10,meta:[3,3,8],min:17,fan:()=>granVictoria(),
-  regla:base(10)+`Consigue esta combinación: ${metaTxt(10,[3,3,8])}, con el menor número de turnos.`}];
+ {id:"4",t:"Reto",s:"diez colores",q:10,ini:[1,5,7],meta:[4,8,5],min:17,fan:()=>granVictoria(),
+  regla:base(10,[1,5,7])+`Consigue esta combinación: ${metaTxt(10,[4,8,5])}, con el menor número de turnos.`}];
 /* web de un solo reto: montar.js pone aquí su id */
 const SOLO="4";
 if(SOLO)NIV.splice(0,NIV.length,...NIV.filter(n=>n.id===SOLO));
@@ -580,7 +580,7 @@ function botonesNivel(){
 function mensaje(t,cl){const m=$("msg");m.innerHTML="<span>"+t+"</span>";m.className="msg px"+(cl?" "+cl:"");if(cl){const r=m.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)m.scrollIntoView({block:"nearest",behavior:"smooth"});}}
 const AYUDA="Toca dos bombillas, una y luego otra, o el interruptor que las une. ";
 function empezar(i){
- detener();N=NIV[i];est=[0,0,0];hist=[];turnos=0;fin=false;sel=-1;hover=null;destellos=[];chispas=[];
+ detener();N=NIV[i];est=(N.ini||[0,0,0]).slice();hist=[];turnos=0;fin=false;sel=-1;hover=null;destellos=[];chispas=[];
  grabar("nivel",i);$("regla").innerHTML=N.regla;$("bEsta").hidden=!N.lejanas;botonesNivel();pintarMeta();hud();
  mensaje(AYUDA+IMP_TXT);
 }
@@ -623,7 +623,7 @@ function estaEs(){
  }else{sfx("desastre");mensaje("No: hay combinaciones que exigen más turnos que esta. Sigue buscando.","mal");}
 }
 function deshacer(){if(!hist.length)return;est=hist.pop();turnos--;fin=false;sel=-1;detener();sfx("bajar");mensaje("Deshecho.");hud();}
-function reiniciar(){if(!turnos&&!fin&&sel<0)return;est=[0,0,0];hist=[];turnos=0;fin=false;sel=-1;detener();sfx("bajar");mensaje("Todas apagadas otra vez. "+IMP_TXT);hud();}
+function reiniciar(){if(!turnos&&!fin&&sel<0)return;est=(N.ini||[0,0,0]).slice();hist=[];turnos=0;fin=false;sel=-1;detener();sfx("bajar");mensaje((N.ini?"De vuelta al principio. ":"Todas apagadas otra vez. ")+IMP_TXT);hud();}
 function imposible(){
  if(fin)return;
  if(N.meta&&N.min===null){fin=true;marcar(2);hud();mensaje("¡Exacto: es imposible! Por muchos turnos que des, esa meta no llega nunca. ★","bien");if(!AUD.mudo)N.fan();papelillos(8);}
